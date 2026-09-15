@@ -1,22 +1,28 @@
 <script setup>
-import { computed } from 'vue'
-import AppHeader from '../components/AppHeader.vue'
-import { useProgress } from '../composables/useProgress'
-import { TOTAL_LEVELS } from '../data/levels'
+import { computed } from "vue";
+import AppHeader from "../components/AppHeader.vue";
+import { useProgress } from "../composables/useProgress";
+import { TOTAL_LEVELS } from "../data/levels";
 
-const { progress, completedCount, currentLevel, isAllCompleted } = useProgress()
+const { progress, completedCount, currentLevel, isAllCompleted } =
+  useProgress();
 
-const percent = computed(() => Math.round((completedCount.value / TOTAL_LEVELS) * 100))
-const pad = (n) => String(n).padStart(2, '0')
+const percent = computed(() =>
+  Math.round((completedCount.value / TOTAL_LEVELS) * 100),
+);
+const pad = (n) => String(n).padStart(2, "0");
 
 const playTo = computed(() =>
-  currentLevel.value ? { name: 'game', params: { levelId: currentLevel.value.id } } : { name: 'levels' },
-)
+  currentLevel.value
+    ? { name: "game", params: { levelId: currentLevel.value.id } }
+    : { name: "levels" },
+);
 const playLabel = computed(() => {
-  if (isAllCompleted.value) return 'Lihat level'
-  if (completedCount.value > 0) return `Lanjutkan · Level ${pad(currentLevel.value.id)}`
-  return 'Mulai bermain'
-})
+  if (isAllCompleted.value) return "Lihat level";
+  if (completedCount.value > 0)
+    return `Lanjutkan · Level ${pad(currentLevel.value.id)}`;
+  return "Mulai bermain";
+});
 </script>
 
 <template>
@@ -25,7 +31,7 @@ const playLabel = computed(() => {
 
     <section class="home__hero">
       <div class="eyebrow">Teka-teki kalimat</div>
-      <h1 class="headline home__title">Susun<br />Kata</h1>
+      <h1 class="headline home__title">Susun Kata</h1>
       <p class="home__lede">Susun kata menjadi kalimat yang benar.</p>
 
       <div class="home__demo" aria-hidden="true">
@@ -40,9 +46,17 @@ const playLabel = computed(() => {
     <section class="home__progress card" aria-labelledby="home-progress">
       <div class="home__progress-head">
         <h2 id="home-progress" class="home__progress-title">Perjalananmu</h2>
-        <span class="meta tnum">{{ completedCount }} / {{ TOTAL_LEVELS }} level</span>
+        <span class="meta tnum"
+          >{{ completedCount }} / {{ TOTAL_LEVELS }} level</span
+        >
       </div>
-      <div class="home__bar" role="progressbar" :aria-valuenow="completedCount" aria-valuemin="0" :aria-valuemax="TOTAL_LEVELS">
+      <div
+        class="home__bar"
+        role="progressbar"
+        :aria-valuenow="completedCount"
+        aria-valuemin="0"
+        :aria-valuemax="TOTAL_LEVELS"
+      >
         <i :style="{ width: percent + '%' }" />
       </div>
       <div class="home__stats">
@@ -63,12 +77,22 @@ const playLabel = computed(() => {
 
     <div class="home__cta">
       <RouterLink :to="playTo" class="btn btn-primary btn-block">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d="M7 5.5v13a1 1 0 0 0 1.53.85l10.5-6.5a1 1 0 0 0 0-1.7L8.53 4.65A1 1 0 0 0 7 5.5Z" />
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          <path
+            d="M7 5.5v13a1 1 0 0 0 1.53.85l10.5-6.5a1 1 0 0 0 0-1.7L8.53 4.65A1 1 0 0 0 7 5.5Z"
+          />
         </svg>
         {{ playLabel.toUpperCase() }}
       </RouterLink>
-      <RouterLink :to="{ name: 'levels' }" class="btn btn-ghost btn-block">Pilih level</RouterLink>
+      <RouterLink :to="{ name: 'levels' }" class="btn btn-ghost btn-block"
+        >Pilih level</RouterLink
+      >
     </div>
 
     <p class="home__foot meta">Kompas Interactive Games</p>
