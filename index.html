@@ -1,20 +1,199 @@
-<!doctype html>
-<html lang="id">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#FFFFFF" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
-    />
-    <title>Susun Kata — Kompas Games</title>
-  </head>
-  <body>
-    <div id="app"></div>
-    <script type="module" src="/src/main.js"></script>
-  </body>
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Rakit Kata — Kompas Play</title>
+<link rel="icon" type="image/svg+xml" href="assets/images/SambungKataLogo.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles/reset.css?v=10" />
+<link rel="stylesheet" href="styles/styles.css?v=15" />
+</head>
+<body>
+<!-- SCOPE: in-game area only (Kompas site shell + Gate page are another team's). -->
+<div class="app">
+  <button class="dev-theme" data-action="toggle-theme" aria-label="Ganti tema" title="Light/Dark (testing)">◐</button>
+
+  <!-- loading -->
+  <section id="screen-loading" class="screen is-active" style="align-items:center;justify-content:center">
+    <div class="muted">Memuat permainan…</div>
+  </section>
+
+  <!-- error -->
+  <section id="screen-error" class="screen" style="align-items:center;justify-content:center">
+    <div class="card center" style="gap:12px">
+      <h2 id="error-title">Ups</h2>
+      <p class="muted" id="error-message">Terjadi kesalahan.</p>
+      <button class="btn btn-primary" data-action="retry">Coba Lagi</button>
+    </div>
+  </section>
+
+  <!-- onboarding (index) -->
+  <section id="screen-onboarding" class="screen">
+    <div class="onboard">
+      <div class="play-card">
+        <div class="play-card-logo"><img src="assets/images/SambungKataLogo.svg" alt="Rakit Kata" /></div>
+        <h1 class="play-card-title">Rakit Kata</h1>
+        <p class="play-card-status" id="level-teaser"></p>
+        <button class="btn btn-primary btn-block play-cta" data-action="play">Main Sekarang</button>
+        <div class="play-card-foot">
+          <span>Ayo segera main sebelum berakhir</span>
+          <b>Sisa waktu - <span id="countdown">—</span></b>
+        </div>
+      </div>
+      <button class="btn-link" data-action="how">Cara Bermain</button>
+    </div>
+    <div class="level-section">
+      <h3 class="section-h">Level lainnya</h3>
+      <div class="level-cards" id="level-cards"></div>
+    </div>
+  </section>
+
+  <!-- gameplay -->
+  <section id="screen-game" class="screen">
+    <header class="game-head">
+      <button class="icon-btn head-side" data-action="back" aria-label="Kembali">
+        <span class="head-ic" aria-hidden="true"></span>
+      </button>
+      <div class="head-center">
+        <span class="head-title">Susun Kata</span>
+        <span class="level-badge" id="level-badge">Level 1</span>
+      </div>
+      <span class="timer head-side" id="timer">
+        <img class="timer-ic" src="assets/images/time.svg" alt="" aria-hidden="true" />
+        <span id="timer-text">04:00</span>
+      </span>
+    </header>
+
+    <div class="dropzone empty" id="dropzone"><span class="dropzone-hint">Letakan dan susun kata disini</span></div>
+    <div class="bank-box"><div class="bank" id="bank"></div></div>
+    <div class="feedback" id="feedback"></div>
+
+    <div class="actions">
+      <button class="btn btn-ghost" data-action="reset"><img class="btn-ic" src="assets/images/reset-button.svg" alt="" aria-hidden="true" /> Reset</button>
+      <button class="btn btn-ghost" data-action="hint"><img class="btn-ic" src="assets/images/hint-button.svg" alt="" aria-hidden="true" /> Hint <span id="hint-count">5x</span></button>
+    </div>
+
+    <div class="howto-panel">
+      <h2>Cara Bermain</h2>
+      <ul>
+        <li>Susun kata yang ada sampai menjadi kalimat yang benar.</li>
+        <li>Kamu bisa tarik pilihan kata di bawah lalu sesuaikan urutannya.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- leaderboard -->
+  <section id="screen-leaderboard" class="screen">
+    <header class="game-head">
+      <button class="icon-btn head-side" data-action="play-again" aria-label="Kembali">
+        <span class="head-ic" aria-hidden="true"></span>
+      </button>
+      <div class="head-center">
+        <span class="head-title">Rakit Kata</span>
+      </div>
+      <span class="head-side"></span>
+    </header>
+
+    <div class="result-hero">
+      <div class="stars-wrap" aria-hidden="true">
+        <img class="stars-bg" src="assets/images/Background-Star-Element.svg" alt="" />
+        <img class="stars-fg" src="assets/images/Star-Element.svg" alt="" />
+      </div>
+      <h2>Selamat!</h2>
+      <p class="result-sub" id="lb-sub">Kamu telah menyelesaikan Rakit Kata</p>
+      <div class="stat-boxes">
+        <div class="stat-box"><span>Waktu kamu</span><b id="lb-time">0:00</b></div>
+        <div class="stat-box"><span>Hint</span><b id="lb-hint">0x</b></div>
+      </div>
+    </div>
+    <div class="lb-wrap">
+      <h3 class="lb-heading">Leaderboard</h3>
+      <ol class="lb-list" id="lb-list"></ol>
+      <p class="lb-note" id="lb-note">Waktu tercepat akan menempati posisi teratas di leaderboard.</p>
+      <div class="lb-gate" id="lb-gate" hidden>
+        <p class="lb-gate-title">Ingin melihat peringkat?</p>
+        <p class="result-sub">Yuk, login terlebih dahulu dan bersaing dengan semua user.</p>
+        <button class="btn btn-primary btn-block" data-action="login">Login untuk lihat peringkat</button>
+      </div>
+    </div>
+    <div class="lb-actions">
+      <button class="btn btn-ghost btn-block" data-action="play-again">Main Lagi</button>
+    </div>
+  </section>
+
+  <!-- modals -->
+  <div id="modal-complete" class="modal" hidden>
+    <div class="modal-card center" role="dialog" aria-modal="true" aria-labelledby="mc-title">
+      <button class="modal-x" data-action="play-again" aria-label="Tutup">×</button>
+      <div class="stars-wrap" aria-hidden="true">
+        <img class="stars-bg" src="assets/images/Background-Star-Element.svg" alt="" />
+        <img class="stars-fg" src="assets/images/Star-Element.svg" alt="" />
+      </div>
+      <h2 id="mc-title">Selamat!</h2>
+      <p class="result-sub" id="mc-sub">Kamu telah menyelesaikan Rakit Kata</p>
+      <div class="stat-boxes">
+        <div class="stat-box"><span>Waktu kamu</span><b id="mc-time">0:00</b></div>
+        <div class="stat-box"><span>Hint</span><b id="mc-hint">0x</b></div>
+      </div>
+      <button class="btn btn-primary btn-block" data-action="to-leaderboard">Lihat Leaderboard</button>
+      <button class="btn btn-ghost btn-block" data-action="to-onboarding">Kembali</button>
+    </div>
+  </div>
+
+  <div id="modal-cara" class="modal" hidden>
+    <div class="modal-card center" role="dialog" aria-modal="true" aria-labelledby="cara-title">
+      <button class="modal-x" data-action="close-cara" aria-label="Tutup">×</button>
+      <img class="onboard-logo" src="assets/images/SambungKataLogo.svg" alt="" aria-hidden="true" style="width:56px;height:56px" />
+      <h2 id="cara-title">Cara Bermain</h2>
+      <ul class="modal-list">
+        <li>Tarik dan pindahkan kata-kata dari kolom bawah ke kolom atas hingga membentuk kalimat yang benar.</li>
+        <li>Sistem akan mendeteksi benar atau salah setelah kamu selesai merangkai kata.</li>
+      </ul>
+      <button class="btn btn-ghost btn-block" data-action="close-cara">Kembali</button>
+    </div>
+  </div>
+
+  <div id="modal-exit" class="modal" hidden>
+    <div class="modal-card center" role="dialog" aria-modal="true" aria-labelledby="exit-title">
+      <button class="modal-x" data-action="stay" aria-label="Tutup">×</button>
+      <h2 id="exit-title">Apakah kamu yakin ingin keluar?</h2>
+      <p class="muted">Semua pengerjaan dan skor game yang kamu miliki saat ini akan hilang. Apakah kamu yakin?</p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" data-action="stay">Kembali</button>
+        <button class="btn btn-danger" data-action="confirm-exit">Ya, keluar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- login gate: guest pressed "Main Sekarang" -->
+  <div id="modal-login" class="modal" hidden>
+    <div class="modal-card center" role="dialog" aria-modal="true" aria-labelledby="login-title">
+      <button class="modal-x" data-action="close-login" aria-label="Tutup">×</button>
+      <img class="onboard-logo" src="assets/images/SambungKataLogo.svg" alt="" aria-hidden="true" style="width:56px;height:56px" />
+      <h2 id="login-title">Login dulu yuk!</h2>
+      <p class="result-sub">Masuk dengan akun Kompas.com kamu untuk mulai bermain dan menyimpan skormu di leaderboard.</p>
+      <button class="btn btn-primary btn-block" data-action="login">Login Kompas.com</button>
+      <button class="btn btn-ghost btn-block" data-action="close-login">Nanti saja</button>
+    </div>
+  </div>
+
+  <!-- subscribe gate: free user tapped a member-only level / hit a limit -->
+  <div id="modal-subscribe" class="modal" hidden>
+    <div class="modal-card modal-sub center" role="dialog" aria-modal="true" aria-labelledby="sub-title">
+      <button class="modal-x" data-action="close-subscribe" aria-label="Tutup">×</button>
+      <span class="sub-pill" id="sub-pill">Batas level khusus member</span>
+      <h2 id="sub-title">Ingin main level sebelumnya?</h2>
+      <p class="sub-text" id="sub-text">Gabung membership Kompas.com+ MAX untuk memainkan semua level game Kompas PLAY.</p>
+      <button class="btn btn-block btn-join" data-action="join">Gabung membership</button>
+      <p class="sub-price" id="sub-price">Rp29.000/bulan atau Rp139.000/tahun</p>
+    </div>
+  </div>
+
+</div>
+
+<script type="module" src="src/js/main.js?v=11"></script>
+</body>
 </html>
