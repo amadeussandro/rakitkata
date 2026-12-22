@@ -2,7 +2,7 @@
 
 Word puzzle game I built from scratch during my internship at **Kompas.com**. Players build as many words as they can from a set of letters.
 
-🎮 **Play it live:** https://play.kompas.com/games/rakitkata
+**Play it live:** https://play.kompas.com/games/rakitkata
 
 ## Features
 - Dynamic letter sets and gameplay
